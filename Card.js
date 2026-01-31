@@ -1,24 +1,29 @@
 const products = [
   { id: 1, title: "Nike Cosmic", price: 50, img: "https://media.istockphoto.com/id/1320501530/photo/white-sneaker-on-a-blue-gradient-background-mens-fashion-sport-shoe-sneakers-lifestyle.jpg?s=612x612&w=0&k=20&c=dgnAb4BsW_O8LEPUaEurgYj82H6x7fA_OCcuBTDUVCA=" },
   { id: 2, title: "Nike Zoom Fly", price: 80, img: "https://img01.ztat.net/article/spp-media-p1/55f6132734e846df8d000a3ba2e53aa7/fa23757476e742a192fc9dce20ff0653.jpg?imwidth=762&filter=packshot" },
-  { id: 3, title: "Nike Air Max", price: 95, img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bmlrZSUyMHNob2VzfGVufDB8fDB8fHww&fm=jpg&q=60&w=3000" }
+  { id: 3, title: "Nike Air Max", price: 95, img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bmlrZSUyMHNob2VzfGVufDB8fDB8fHww&fm=jpg&q=60&w=3000" },
+  { id: 4, title: "Adidas Ultraboost", price: 120, img: "https://assets.adidas.com/images/w_600,f_auto,q_auto/398152e952674e1d932607ec5fa0d82d_9366/Ultraboost_5_Shoes_Black_JI1429_01_standard.jpg" },
+  { id: 5, title: "Puma RS-X", price: 85, img: "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_600,h_600/global/391174/01/sv01/fnd/EEA/fmt/png/RS-X-Efekt-Gradient-Warm-White-Rickie-Orange" },
+  { id: 6, title: "New Balance 574", price: 90, img: "https://nb.scene7.com/is/image/NB/u574lg2_nb_02_i?$pdpflexf2$&wid=440&hei=440" },
+  { id: 7, title: "Reebok Classic", price: 75, img: "https://images.reebok.eu/reebok-classic-leather-shoes-white_19728285_45358053_2048.jpg?c=1" }
 ];
 
 let cart = [];
 let nextId = Math.max(...products.map(p => p.id), 0) + 1;
 const discountInput = document.getElementById("discountInput");
 const applyDiscount = document.getElementById("applyDiscount");
-let discountRate = 0; 
+let discountRate = 0;
 
 
 const productsContainer = document.getElementById("productsContainer");
 const cartContainer = document.getElementById("cartContainer");
 const totalContainer = document.getElementById("totalContainer");
 const addProductBtn = document.getElementById("addProductBtn");
+const searchInput = document.getElementById("searchInput");
 
-function renderProducts() {
+function renderProducts(list = products) {
   productsContainer.innerHTML = "";
-  products.forEach(p => {
+  list.forEach(p => {
     const card = document.createElement("div");
     card.className = "bg-white p-4 rounded shadow flex flex-col items-center text-center";
     card.innerHTML = `
@@ -50,28 +55,29 @@ function renderCart() {
     return;
   }
 
-  
+
 
 
   cart.forEach(item => {
     const row = document.createElement("div");
-    row.className = "flex items-center justify-between border-b py-2";
+    row.className = "flex flex-col sm:flex-row items-center justify-between border-b py-4 gap-4";
     row.innerHTML = `
-      <div class="flex items-center gap-3">
-        <img src="${item.img}" class="w-12 h-12 rounded" alt="${item.title}">
+      <div class="flex items-center gap-4 w-full sm:w-auto">
+        <img src="${item.img}" class="w-16 h-16 rounded object-cover" alt="${item.title}">
         <div>
-          <p class="font-semibold">${item.title}</p>
+          <p class="font-semibold text-lg">${item.title}</p>
           <p class="text-gray-600">$${item.price}</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="decreaseQty(${item.id})" class="bg-gray-200 px-2 rounded">-</button>
-        <span>${item.qty}</span>
-        <button onclick="increaseQty(${item.id})" class="bg-gray-200 px-2 rounded">+</button>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center border rounded-lg overflow-hidden">
+          <button onclick="decreaseQty(${item.id})" class="bg-gray-100 px-3 py-1 hover:bg-gray-200 transition text-lg font-bold">-</button>
+          <span class="px-4 py-1 font-semibold min-w-[30px] text-center bg-white">${item.qty}</span>
+          <button onclick="increaseQty(${item.id})" class="bg-gray-100 px-3 py-1 hover:bg-gray-200 transition text-lg font-bold">+</button>
+        </div>
+        <button onclick="removeItem(${item.id})" class="text-red-500 hover:text-red-700 transition font-medium ml-2">Remove</button>
       </div>
-
-      <button onclick="removeItem(${item.id})" class="text-red-500">Remove</button>
     `;
     cartContainer.appendChild(row);
   });
@@ -80,13 +86,13 @@ function renderCart() {
   const discount = total * discountRate;
   const finalTotal = total - discount;
 
-  totalContainer.innerHTML = totalContainer.innerHTML = `
+  totalContainer.innerHTML = `
   <p>Subtotal: $${total.toFixed(2)}</p>
   <p class="text-green-600">Discount: -$${discount.toFixed(2)}</p>
   <p class="font-bold text-lg">Total: $${finalTotal.toFixed(2)}</p>
 `;
 
-  
+
 }
 
 function increaseQty(id) {
@@ -121,14 +127,20 @@ addProductBtn.onclick = () => {
 
 applyDiscount.onclick = () => {
   const value = discountInput.value
-    if ( value == "save"){
-      discountRate = 0.1
-    }
-    else if ( value == "save1"){
-      discountRate = 0.2
-    };
+  if (value == "save") {
+    discountRate = 0.1
+  }
+  else if (value == "save1") {
+    discountRate = 0.2
+  };
 
-  renderCart(); 
+  renderCart();
 };
+
+searchInput.addEventListener("input", (e) => {
+  const term = e.target.value.toLowerCase();
+  const filtered = products.filter(p => p.title.toLowerCase().includes(term));
+  renderProducts(filtered);
+});
 
 renderProducts();
